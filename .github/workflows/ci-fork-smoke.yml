@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Pin npm version used for lockfile resolution
+        run: npm install --global npm@12.1.0 --no-audit --no-fund
       - name: Install dependencies (no lifecycle scripts)
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Parse and execute npm and npx CLI entrypoints

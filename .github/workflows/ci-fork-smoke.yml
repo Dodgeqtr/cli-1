@@ -1,0 +1,26 @@
+name: npm CLI fork smoke test
+on:
+  pull_request:
+    branches: [latest]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin npm version used for lockfile resolution
+        run: npm install --global npm@12.1.0 --no-audit --no-fund
+      - name: Install dependencies (no lifecycle scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Parse and execute npm and npx CLI entrypoints
+        run: |
+          node --check bin/npm-cli.js
+          node --check bin/npx-cli.js
+          node bin/npm-cli.js --version
+          node bin/npx-cli.js --version
